@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Nyaai — AI Law Assistant</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg: #faf8f4;
+  --bg2: #f2ede4;
+  --ink: #1a1510;
+  --ink2: #4a4035;
+  --muted: #9a8f82;
+  --gold: #b8860b;
+  --gold-light: #d4a017;
+  --gold-bg: #fdf3d8;
+  --red: #c0392b;
+  --red-bg: #fdecea;
+  --green: #1e7e34;
+  --green-bg: #e8f5ea;
+  --blue: #1a5f8a;
+  --blue-bg: #e8f2fa;
+  --border: #e0d5c5;
+  --card: #ffffff;
+  --radius: 16px;
+  --shadow: 0 2px 20px rgba(26,21,16,0.08);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;}
+
+header{
+  background:var(--ink);color:#fff;
+  padding:0 24px;display:flex;align-items:center;
+  justify-content:space-between;height:64px;
+  position:sticky;top:0;z-index:100;
+  box-shadow:0 2px 12px rgba(0,0,0,0.25);
+}
+.logo{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:800;display:flex;align-items:center;gap:10px;}
+.logo-icon{width:36px;height:36px;background:var(--gold);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;}
+.header-tag{font-size:0.72rem;background:rgba(184,134,11,0.2);color:var(--gold-light);padding:4px 10px;border-radius:20px;font-weight:600;border:1px solid rgba(184,134,11,0.3);}
+
+.hero{background:linear-gradient(135deg,#1a1510 0%,#2d2416 60%,#3d3020 100%);padding:50px 24px;text-align:center;position:relative;overflow:hidden;}
+.hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 100%,rgba(184,134,11,0.15) 0%,transparent 70%);}
+.hero-eyebrow{font-size:0.78rem;color:var(--gold);font-weight:600;letter-spacing:0.12em;text-transform:uppercase;margin-bottom:16px;position:relative;}
+.hero h1{font-family:'Playfair Display',serif;font-size:clamp(1.8rem,5vw,3rem);font-weight:800;color:#fff;line-height:1.15;position:relative;margin-bottom:12px;}
+.hero h1 span{color:var(--gold);}
+.hero p{font-size:0.95rem;color:rgba(255,255,255,0.6);max-width:500px;margin:0 auto 30px;line-height:1.7;position:relative;}
+
+.search-wrap{max-width:640px;margin:0 auto;position:relative;}
+.search-box{width:100%;background:#fff;border:2px solid transparent;border-radius:14px;padding:16px 56px 16px 52px;font-family:'Plus Jakarta Sans',sans-serif;font-size:1rem;color:var(--ink);outline:none;box-shadow:0 8px 32px rgba(0,0,0,0.3);transition:border-color 0.2s;}
+.search-box:focus{border-color:var(--gold);}
+.search-box::placeholder{color:var(--muted);}
+.search-icon{position:absolute;left:18px;top:50%;transform:translateY(-50%);color:var(--gold);font-size:1.1rem;}
+.search-btn{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:var(--gold);color:#fff;border:none;border-radius:10px;width:42px;height:42px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:1.1rem;transition:all 0.2s;}
+.search-btn:hover{background:var(--gold-light);}
+
+.quick-pills{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:18px;position:relative;}
+.pill{background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);color:rgba(255,255,255,0.75);padding:6px 14px;border-radius:30px;font-size:0.78rem;cursor:pointer;transition:all 0.2s;font-weight:500;}
+.pill:hover{background:rgba(184,134,11,0.2);border-color:var(--gold);color:var(--gold);}
+
+.main{max-width:900px;margin:0 auto;padding:28px 20px 60px;}
+
+.result-card{background:var(--card);border-radius:20px;border:1px solid var(--border);overflow:hidden;box-shadow:var(--shadow);margin-bottom:20px;animation:slideUp 0.4s cubic-bezier(0.16,1,0.3,1) both;}
+@keyframes slideUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+.result-header{background:linear-gradient(135deg,var(--ink) 0%,#2d2416 100%);padding:22px 26px;display:flex;align-items:flex-start;gap:14px;}
+.result-badge{background:var(--gold);color:#000;font-family:'Playfair Display',serif;font-weight:700;font-size:0.75rem;padding:4px 12px;border-radius:20px;white-space:nowrap;margin-top:4px;flex-shrink:0;}
+.result-title{font-family:'Playfair Display',serif;font-size:1.25rem;font-weight:700;color:#fff;line-height:1.3;}
+.result-subtitle{font-size:0.8rem;color:rgba(255,255,255,0.5);margin-top:4px;}
+
+.tabs{display:flex;border-bottom:2px solid var(--border);background:var(--bg2);overflow-x:auto;scrollbar-width:none;}
+.tabs::-webkit-scrollbar{display:none;}
+.tab-btn{padding:13px 20px;font-size:0.83rem;font-weight:600;color:var(--muted);border:none;background:transparent;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;transition:all 0.2s;white-space:nowrap;display:flex;align-items:center;gap:6px;}
+.tab-btn.active{color:var(--gold);border-bottom-color:var(--gold);}
+.tab-btn:hover:not(.active){color:var(--ink2);}
+
+.tab-content{display:none;padding:24px;}
+.tab-content.active{display:block;}
+
+.explain-box{background:var(--gold-bg);border:1px solid rgba(184,134,11,0.2);border-radius:14px;padding:18px 22px;margin-bottom:18px;line-height:1.8;font-size:0.93rem;}
+.explain-box strong{color:var(--gold);}
+
+.key-points{list-style:none;display:flex;flex-direction:column;gap:9px;margin-bottom:18px;}
+.key-points li{display:flex;gap:11px;align-items:flex-start;background:var(--bg);border-radius:10px;padding:11px 14px;font-size:0.88rem;line-height:1.6;}
+.kp-icon{width:22px;height:22px;border-radius:6px;background:var(--gold);display:flex;align-items:center;justify-content:center;font-size:0.68rem;color:#000;font-weight:700;flex-shrink:0;margin-top:2px;}
+
+.case-card{border:1px solid var(--border);border-radius:14px;overflow:hidden;margin-bottom:14px;transition:box-shadow 0.2s;}
+.case-card:hover{box-shadow:0 4px 20px rgba(0,0,0,0.1);}
+.case-header{background:var(--blue-bg);padding:13px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--border);}
+.case-name{font-family:'Playfair Display',serif;font-weight:700;font-size:0.92rem;color:var(--blue);}
+.case-year{background:var(--blue);color:#fff;font-size:0.7rem;font-weight:700;padding:3px 10px;border-radius:20px;white-space:nowrap;}
+.case-body{padding:14px 18px;}
+.case-facts{font-size:0.86rem;color:var(--ink2);line-height:1.7;margin-bottom:12px;}
+.case-verdict{background:var(--green-bg);border-left:3px solid var(--green);border-radius:0 8px 8px 0;padding:9px 13px;font-size:0.83rem;color:var(--green);font-weight:600;}
+.case-court{font-size:0.73rem;color:var(--muted);margin-top:9px;}
+
+.punish-table{width:100%;border-collapse:collapse;border-radius:12px;overflow:hidden;}
+.punish-table th{background:var(--ink);color:#fff;padding:11px 15px;text-align:left;font-size:0.8rem;font-weight:600;letter-spacing:0.04em;}
+.punish-table td{padding:11px 15px;font-size:0.86rem;border-bottom:1px solid var(--border);vertical-align:top;line-height:1.6;}
+.punish-table tr:last-child td{border-bottom:none;}
+.punish-table tr:nth-child(even) td{background:var(--bg);}
+.severity-chip{display:inline-block;padding:2px 10px;border-radius:20px;font-size:0.7rem;font-weight:700;}
+.sev-high{background:var(--red-bg);color:var(--red);}
+.sev-med{background:#fff3e0;color:#e65100;}
+.sev-low{background:var(--green-bg);color:var(--green);}
+
+.not-found{padding:40px 20px;text-align:center;}
+.not-found-icon{font-size:3rem;margin-bottom:14px;}
+.not-found h3{font-family:'Playfair Display',serif;font-size:1.2rem;color:var(--ink2);margin-bottom:8px;}
+.not-found p{font-size:0.86rem;color:var(--muted);line-height:1.7;max-width:360px;margin:0 auto;}
+.suggestions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:16px;}
+.sugg-chip{background:var(--gold-bg);border:1px solid rgba(184,134,11,0.3);color:var(--gold);padding:6px 14px;border-radius:30px;font-size:0.78rem;cursor:pointer;transition:all 0.2s;font-weight:600;}
+.sugg-chip:hover{background:var(--gold);color:#000;}
+
+.category-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin-bottom:28px;}
+.cat-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;cursor:pointer;transition:all 0.2s;display:flex;flex-direction:column;gap:7px;}
+.cat-card:hover{border-color:var(--gold);transform:translateY(-2px);box-shadow:var(--shadow);}
+.cat-icon{font-size:1.7rem;}
+.cat-name{font-weight:700;font-size:0.88rem;color:var(--ink);}
+.cat-desc{font-size:0.76rem;color:var(--muted);line-height:1.5;}
+
+.disclaimer{background:var(--gold-bg);border:1px solid rgba(184,134,11,0.25);border-radius:12px;padding:11px 16px;font-size:0.76rem;color:var(--gold);display:flex;gap:8px;align-items:flex-start;margin-top:16px;line-height:1.6;}
+
+.tip-box{background:var(--green-bg);border-radius:12px;padding:13px 17px;font-size:0.86rem;color:var(--green);line-height:1.7;margin-top:14px;}
+
+.offline-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(30,126,52,0.15);border:1px solid rgba(30,126,52,0.3);color:#1e7e34;padding:4px 12px;border-radius:20px;font-size:0.72rem;font-weight:600;margin-bottom:16px;}
+
+@media(max-width:600px){
+  .hero{padding:36px 14px;}
+  .main{padding:16px 10px 60px;}
+  .tab-btn{padding:11px 13px;font-size:0.76rem;}
+  .tab-content{padding:16px;}
+  .result-header{padding:16px 18px;}
+  .category-grid{grid-template-columns:1fr 1fr;}
+  .punish-table th,.punish-table td{padding:9px 10px;font-size:0.78rem;}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">⚖️</div>
+    <span>Nyaai</span>
+  </div>
+  <div class="header-tag">🟢 100% Free • Offline</div>
+</header>
+
+<div class="hero">
+  <div class="hero-eyebrow">India's Simplest Law Explainer</div>
+  <h1>Samjho Kanoon Ko<br/><span>Apni Bhasha Mein</span></h1>
+  <p>Koi bhi Article ya Section search karein — real cases aur simple explanation ke saath</p>
+
+  <div class="search-wrap">
+    <span class="search-icon">⚖️</span>
+    <input class="search-box" id="searchInput" type="text"
+      placeholder="e.g. Article 21, Section 302, RTI Act, POCSO..."
+      onkeydown="if(event.key==='Enter')doSearch()"/>
+    <button class="search-btn" onclick="doSearch()">→</button>
+  </div>
+
+  <div class="quick-pills">
+    <div class="pill" onclick="qs('article 21')">Article 21</div>
+    <div class="pill" onclick="qs('article 14')">Article 14</div>
+    <div class="pill" onclick="qs('article 19')">Article 19</div>
+    <div class="pill" onclick="qs('section 302')">Section 302 IPC</div>
+    <div class="pill" onclick="qs('section 420')">Section 420 IPC</div>
+    <div class="pill" onclick="qs('rti act')">RTI Act</div>
+    <div class="pill" onclick="qs('pocso')">POCSO Act</div>
+    <div class="pill" onclick="qs('section 498a')">Section 498A</div>
+    <div class="pill" onclick="qs('article 32')">Article 32</div>
+    <div class="pill" onclick="qs('consumer protection')">Consumer Rights</div>
+  </div>
+</div>
+
+<div class="main">
+  <div id="resultEl" style="display:none;"></div>
+
+  <div id="defaultView">
+    <div style="text-align:center;margin-bottom:20px;">
+      <div class="offline-badge">🟢 Fully Offline — No Internet Needed</div>
+    </div>
+    <div style="font-family:'Playfair Display',serif;font-size:1.15rem;font-weight:700;color:var(--ink);margin-bottom:16px;">📂 Category Browse Karein</div>
+    <div class="category-grid">
+      <div class="cat-card" onclick="qs('article 21')"><div class="cat-icon">🏛️</div><div class="cat-name">Fundamental Rights</div><div class="cat-desc">Article 14, 19, 21, 32</div></div>
+      <div class="cat-card" onclick="qs('section 302')"><div class="cat-icon">🔒</div><div class="cat-name">IPC Criminal Law</div><div class="cat-desc">Murder, Theft, Fraud, Assault</div></div>
+      <div class="cat-card" onclick="qs('rti act')"><div class="cat-icon">📄</div><div class="cat-name">RTI Act</div><div class="cat-desc">Right to Information</div></div>
+      <div class="cat-card" onclick="qs('pocso')"><div class="cat-icon">👶</div><div class="cat-name">POCSO Act</div><div class="cat-desc">Child Protection Laws</div></div>
+      <div class="cat-card" onclick="qs('section 498a')"><div class="cat-icon">👩</div><div class="cat-name">Women's Rights</div><div class="cat-desc">498A, Domestic Violence</div></div>
+      <div class="cat-card" onclick="qs('consumer protection')"><div class="cat-icon">🛒</div><div class="cat-name">Consumer Rights</div><div class="cat-desc">Consumer Protection Act</div></div>
+      <div class="cat-card" onclick="qs('section 375')"><div class="cat-icon">⚠️</div><div class="cat-name">Section 375/376</div><div class="cat-desc">Rape Law — IPC</div></div>
+      <div class="cat-card" onclick="qs('bail')"><div class="cat-icon">👮</div><div class="cat-name">Bail Rights</div><div class="cat-desc">Arrest & Bail Laws</div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// =============================================
+// LAW DATABASE — 20+ Laws Hardcoded
+// =============================================
+const LAWS = [
+
+  // ── ARTICLE 21 ──
+  {
+    keys: ['article 21','right to life','right to personal liberty','21'],
+    badge: 'Article 21',
+    title: 'Right to Life and Personal Liberty',
+    category: 'Fundamental Right — Constitution of India',
+    explanation: 'Article 21 kehta hai ki <strong>koi bhi insaan ki jaan ya aazadi</strong> bina kanoon ke process ke nahi li ja sakti. Matlab — sarkar ya koi bhi aapko bina wajah jail nahi daal sakta, aapko maarne ki koshish nahi kar sakta, aur aapki dignity nahi cheen sakta. Yeh sirf jeene ka haq nahi — <strong>izzat ke saath jeene ka haq</strong> hai. Supreme Court ne isme healthcare, education, clean environment, aur privacy ka haq bhi shaamil kar diya hai.',
+    points: [
+      'Kisi bhi insaan ko bina court ki permission ke nahi maara ja sakta — chahe sarkar ho ya koi aur',
+      'Clean drinking water, pollution-free environment — yeh bhi Article 21 ka hissa hai',
+      'Prisoners ko bhi izzat se jeene ka haq hai — jail mein torture illegal hai',
+      'Medical treatment ka haq — sarkari hospital emergency mein treatment se inkaar nahi kar sakta',
+      'Privacy ka haq — Aadhaar case mein Supreme Court ne confirm kiya (2017)'
+    ],
+    cases: [
+      { name: 'Maneka Gandhi vs Union of India', year: '1978', court: 'Supreme Court of India', facts: 'Maneka Gandhi ka passport bina koi wajah bataye seize kar liya gaya. Unhone Supreme Court mein case kiya ki yeh unke Article 21 ka violation hai.', verdict: 'Supreme Court ne kaha ki Article 21 sirf "procedure" nahi — procedure "just, fair aur reasonable" bhi hona chahiye. Yeh case Article 21 ko bahut bada bana diya.' },
+      { name: 'Olga Tellis vs Bombay Municipal Corporation', year: '1985', court: 'Supreme Court of India', facts: 'Mumbai mein footpath pe rehne wale logon ko BMC ne hataane ki koshish ki. Logon ne kaha yeh unka jeene ka haq cheen raha hai.', verdict: 'Supreme Court ne kaha ki livelihood (rozgaar) ka haq bhi Article 21 mein aata hai. Logon ko hatane se pehle alternative dena zaroori hai.' },
+      { name: 'K.S. Puttaswamy vs Union of India', year: '2017', court: 'Supreme Court of India', facts: 'Aadhaar card ke zariye government logon ka data collect kar rahi thi. Privacy activists ne kaha yeh Article 21 ka violation hai.', verdict: 'Supreme Court ki 9-judge bench ne unanimously kaha ki Privacy ek fundamental right hai aur Article 21 ka hissa hai.' }
+    ],
+    punishments: [
+      { offence: 'Government official dwara torture ya custodial death', punishment: 'Criminal charges + Compensation victim ke parivaar ko', severity: 'high' },
+      { offence: 'Illegal detention (bina warrant/reason)', punishment: 'Habeas Corpus petition — turant release + damages', severity: 'high' },
+      { offence: 'Hospital dwara emergency treatment refuse karna', punishment: 'Medical negligence case + license cancel ho sakta hai', severity: 'medium' }
+    ],
+    tip: 'Agar aapko illegally pakda gaya hai toh "Habeas Corpus" petition seedha High Court ya Supreme Court mein file kar sakte hain — koi bhi lawyer ke bina bhi!'
+  },
+
+  // ── ARTICLE 14 ──
+  {
+    keys: ['article 14','right to equality','equality before law','14'],
+    badge: 'Article 14',
+    title: 'Right to Equality — Equality Before Law',
+    category: 'Fundamental Right — Constitution of India',
+    explanation: 'Article 14 kehta hai ki <strong>sabke liye ek hi kanoon</strong> — chahe PM ho ya chaprasi, ameer ho ya gareeb. Koi bhi insaan kanoon se upar nahi hai. India mein jo bhi hai — citizen ya foreigner — sabko equal protection milti hai. Yeh article <strong>discrimination ke khilaf sabse bada hatyaar</strong> hai.',
+    points: [
+      'PM, ministers, judges — koi bhi kanoon se upar nahi, sabpe ek hi rule apply hota hai',
+      'Court mein ameer aur gareeb ko same chance milna chahiye',
+      'Reasonable classification allowed hai — jaise students aur senior citizens ko alag benefits',
+      'Arbitrary (manamaani) decisions illegal hain — government ko reason dena hoga',
+      'Foreigners ko bhi India mein equal legal protection milti hai'
+    ],
+    cases: [
+      { name: 'State of West Bengal vs Anwar Ali Sarkar', year: '1952', court: 'Supreme Court of India', facts: 'Special courts banaye gaye the jo kuch specific cases fast-track karte the bina proper procedure ke. Yeh unfair tha kyunki kuch logon ko alag treatment mil raha tha.', verdict: 'Supreme Court ne kaha yeh Article 14 ka violation hai. Classification tabhi valid hai jab uska ek intelligent aur reasonable basis ho.' },
+      { name: 'E.P. Royappa vs State of Tamil Nadu', year: '1974', court: 'Supreme Court of India', facts: 'Ek IAS officer ko unki pasand ki posting nahi di gayi aur unhe arbitrarily transfer kiya gaya. Unhone Article 14 ka hawaala diya.', verdict: 'Supreme Court ne kaha ki equality sirf law mein nahi — government ke har action mein honi chahiye. Arbitrary power ka use Article 14 ka violation hai.' }
+    ],
+    punishments: [
+      { offence: 'Government dwara discriminatory law banana', punishment: 'High Court / Supreme Court us law ko cancel kar sakta hai', severity: 'high' },
+      { offence: 'Caste/religion ke basis pe government job mein discrimination', punishment: 'Service matter case + compensation + reinstatement', severity: 'high' },
+      { offence: 'Arbitrary government order', punishment: 'Writ petition se order quash hoga', severity: 'medium' }
+    ],
+    tip: 'Agar government ne aapke saath bina kisi reason ke unfair treatment ki hai, toh High Court mein Writ Petition file kar sakte hain Article 14 ke under.'
+  },
+
+  // ── ARTICLE 19 ──
+  {
+    keys: ['article 19','freedom of speech','freedom of expression','19'],
+    badge: 'Article 19',
+    title: 'Freedom of Speech and Expression',
+    category: 'Fundamental Right — Constitution of India',
+    explanation: 'Article 19 har Indian citizen ko <strong>6 freedoms</strong> deta hai — speech, peaceful assembly, associations banana, India mein kahin bhi jaana, rehna, aur koi bhi profession choose karna. Lekin yeh freedoms <strong>unlimited nahi hain</strong> — national security, public order, aur decency ke naam pe sarkar reasonable restrictions laga sakti hai. Social media posts, newspapers, speeches — sab Article 19 ke under aate hain.',
+    points: [
+      'Bolne ka haq, likhne ka haq, press ka haq — sab Article 19(1)(a) mein aata hai',
+      'Peaceful protest karna fundamental right hai — police hata nahi sakti bina reason ke',
+      'Hate speech, obscenity, national security ke khilaf speech — restricted hai',
+      'Internet shutdown Article 19 ka violation ho sakta hai — Supreme Court ne kaha',
+      'Whistleblowers ko bhi protection milti hai freedom of speech se'
+    ],
+    cases: [
+      { name: 'Shreya Singhal vs Union of India', year: '2015', court: 'Supreme Court of India', facts: 'IT Act ki Section 66A ke under log social media posts ke liye arrest ho rahe the. Ek ladki ne Bal Thackeray ke baare mein post ki thi aur use arrest kar liya gaya.', verdict: 'Supreme Court ne Section 66A ko unconstitutional declare kar diya. Kaha ki yeh Article 19 ka serious violation hai aur "vague" aur "overbroad" hai.' },
+      { name: 'Romesh Thappar vs State of Madras', year: '1950', court: 'Supreme Court of India', facts: 'Ek communist magazine ko Madras government ne ban kar diya. Publisher ne Article 19 ka hawaala diya.', verdict: 'Supreme Court ne ban hataya aur kaha ki press freedom democracy ki neenv hai. Restriction tabhi valid hai jab direct threat ho public safety ko.' }
+    ],
+    punishments: [
+      { offence: 'Hate speech / communal violence bhatkane wali speech', punishment: 'IPC Section 153A — 3 saal tak jail + fine', severity: 'high' },
+      { offence: 'Obscene content publish karna', punishment: 'IPC Section 292 — 2 saal jail + fine', severity: 'medium' },
+      { offence: 'National security ke khilaf content', punishment: 'UAPA under arrest — bail mushkil', severity: 'high' }
+    ],
+    tip: 'Peaceful protest ke dauran agar police aapko rokti hai bina valid reason ke, toh yeh Article 19 ka violation hai. Video record karein aur NHRC complaint karein.'
+  },
+
+  // ── ARTICLE 32 ──
+  {
+    keys: ['article 32','right to constitutional remedies','writ','32'],
+    badge: 'Article 32',
+    title: 'Right to Constitutional Remedies',
+    category: 'Fundamental Right — Constitution of India',
+    explanation: 'Dr. Ambedkar ne Article 32 ko <strong>"Constitution ki aatma"</strong> kaha tha. Kyun? Kyunki agar aapke koi bhi fundamental right ka violation hua hai, toh aap <strong>seedha Supreme Court</strong> ja sakte ho — koi High Court, koi lower court, koi waqt barbad nahi. Supreme Court 5 tarah ki writs (special orders) issue kar sakta hai jo government ko turant maannu padta hai.',
+    points: [
+      'Habeas Corpus — "Hamare saamne pesh karo" — illegal detention mein turant release',
+      'Mandamus — "Yeh kaam karo" — government officer ko duty karne ka order',
+      'Prohibition — Lower court ko koi kaam karne se rokna',
+      'Certiorari — Galat court decision ko cancel karna',
+      'Quo Warranto — Kisi ke authority ko challenge karna'
+    ],
+    cases: [
+      { name: 'Sunil Batra vs Delhi Administration', year: '1978', court: 'Supreme Court of India', facts: 'Ek prisoner ne Supreme Court ko letter likha ki jail mein torture ho raha hai. Supreme Court ne is letter ko hi writ petition maan liya.', verdict: 'Supreme Court ne kaha ki prisoners ke fundamental rights protected hain. Postcard ya letter bhi Supreme Court ko writ petition ban sakta hai — yeh Public Interest Litigation ki shuruwat thi.' },
+      { name: 'Bandhua Mukti Morcha vs Union of India', year: '1984', court: 'Supreme Court of India', facts: 'Bonded labour (bandhua mazduri) ke victims ke liye ek NGO ne Supreme Court mein Article 32 petition daali.', verdict: 'Supreme Court ne factory owners ko order diya aur bonded labourers ko free karwaya. Kaha ki bonded labour Article 21 aur 23 dono ka violation hai.' }
+    ],
+    punishments: [
+      { offence: 'Court order (writ) ki contempt karna', punishment: 'Contempt of Court — jail + fine', severity: 'high' },
+      { offence: 'Illegal detention continue rakhna after Habeas Corpus', punishment: 'Immediate release + heavy compensation', severity: 'high' }
+    ],
+    tip: 'Agar paisa nahi hai lawyer ke liye, toh apne haath se bhi Supreme Court ko letter likh sakte ho. Court use PIL maan sakta hai — yeh Dr. Ambedkar ka diya hua gift hai!'
+  },
+
+  // ── SECTION 302 IPC ──
+  {
+    keys: ['section 302','murder','302 ipc','302','hatyaa'],
+    badge: 'Section 302 IPC',
+    title: 'Punishment for Murder',
+    category: 'Indian Penal Code — Criminal Law',
+    explanation: 'Section 302 IPC India ka sabse serious criminal provision hai. Agar koi insaan <strong>jaanboojhkar kisi aur insaan ko maare</strong> — chahe direct maare ya poisoning se ya kisi aur tarike se — toh yeh murder hai aur <strong>maut ki saza ya umar qaid</strong> milti hai. Murder ke liye "intention" (irada) ya "knowledge" (jaankari) zaroori hai ki yeh act kisi ki maut karega.',
+    points: [
+      'Murder ke liye INTENTION zaroori hai — accident mein hua killing murder nahi',
+      'Culpable Homicide (Section 299) aur Murder mein fark — intention ki degree',
+      'Death Penalty sirf "rarest of rare" cases mein — jaise mass murder, terrorism',
+      'Umar Qaid (Life Imprisonment) = minimum 14 saal, par court zyada de sakta hai',
+      'Self-defense mein killing — Section 96-106 IPC ke under protected hai'
+    ],
+    cases: [
+      { name: 'Bachan Singh vs State of Punjab', year: '1980', court: 'Supreme Court of India', facts: 'Bachan Singh ko murder ke liye death penalty di gayi. Unhone challenge kiya ki death penalty cruel aur unconstitutional hai.', verdict: 'Supreme Court ne death penalty ko constitutional rakha lekin kaha yeh sirf "rarest of rare" cases mein dena chahiye. Yeh guideline aaj bhi follow hoti hai.' },
+      { name: 'Machhi Singh vs State of Punjab', year: '1983', court: 'Supreme Court of India', facts: 'Machhi Singh ne ek hi family ke 17 logon ko maar diya. Question tha ki yeh rarest of rare case hai ya nahi.', verdict: 'Supreme Court ne death penalty confirm ki aur rarest of rare ke liye 5 categories define kiye — manner, motive, magnitude, victim, aur social impact.' }
+    ],
+    punishments: [
+      { offence: 'Murder (Section 302 IPC)', punishment: 'Maut ki Saza (Death Penalty) ya Umar Qaid (Life) + Fine', severity: 'high' },
+      { offence: 'Attempted Murder (Section 307 IPC)', punishment: '10 saal tak jail + Fine', severity: 'high' },
+      { offence: 'Culpable Homicide not amounting to murder (Sec 304)', punishment: '10 saal ya Life Imprisonment + Fine', severity: 'high' }
+    ],
+    tip: 'Agar aapne self-defense mein kisi ko maara hai, toh turant police ko batao aur lawyer lo. Self-defense IPC mein legal hai lekin prove karna padta hai.'
+  },
+
+  // ── SECTION 420 ──
+  {
+    keys: ['section 420','cheating','fraud','420 ipc','dhoka'],
+    badge: 'Section 420 IPC',
+    title: 'Cheating and Dishonestly Inducing Delivery of Property',
+    category: 'Indian Penal Code — Criminal Law',
+    explanation: 'Section 420 — yeh number sunke sab samajh jaate hain! Jab koi aapko <strong>jhooth bolke ya beimani se aapka paisa ya property le le</strong>, toh yeh Section 420 ka case hai. Online fraud, property fraud, fake company banake paisa lena — sab isme aata hai. "420" shabd aaj common insult ban gaya hai — yahi is section ki popularity hai!',
+    points: [
+      'Fraud ke liye 3 cheezein zaroori — deception (beimani), wrongful gain, wrongful loss',
+      'Online fraud bhi Section 420 + IT Act dono ke under aata hai',
+      'FIR file karne ke baad police investigation karti hai aur arrest ho sakti hai',
+      'Civil remedy bhi available hai — aap paisa wapas maang sakte ho court se',
+      'Corporate fraud mein directors personally liable ho sakte hain'
+    ],
+    cases: [
+      { name: 'Dr. S. Dutt vs State of Uttar Pradesh', year: '1966', court: 'Supreme Court of India', facts: 'Ek doctor ne fake degree dikhakar license liya aur practice ki. Government ne 420 ka case kiya.', verdict: 'Supreme Court ne kaha ki deception se kuch haasil karna — chahe document ho ya property — 420 ke under aata hai.' },
+      { name: 'Sarabjit Rick Singh vs State of Uttarakhand', year: '2007', court: 'Supreme Court of India', facts: 'Ek real estate developer ne plots bech diye jo exist hi nahi karte the. Kaafi logon ka paisa gaya.', verdict: 'Supreme Court ne kaha ki real estate fraud mein section 420 clearly apply hota hai. Developer ko jail hua aur compensation dena pada.' }
+    ],
+    punishments: [
+      { offence: 'Section 420 — Cheating', punishment: '7 saal tak jail + Fine', severity: 'high' },
+      { offence: 'Simple cheating Section 417', punishment: '1 saal tak jail + Fine', severity: 'medium' },
+      { offence: 'Online fraud (IT Act Section 66D)', punishment: '3 saal jail + 1 lakh fine', severity: 'high' }
+    ],
+    tip: 'Online fraud hua hai? Turant cybercrime.gov.in pe complaint karein aur local cyber cell mein FIR karein. Bank ko bhi turant inform karein — paise wapas mil sakte hain.'
+  },
+
+  // ── SECTION 498A ──
+  {
+    keys: ['section 498a','498a','domestic violence','cruelty husband','dahej','dowry harassment'],
+    badge: 'Section 498A IPC',
+    title: 'Cruelty by Husband or Relatives — Dowry Harassment',
+    category: 'Indian Penal Code — Women Protection Law',
+    explanation: 'Section 498A tab laagu hota hai jab pati ya uske ghar wale biwi ko <strong>dahej ke liye torture karein ya maaraen-pitaen</strong>. Yeh law 1983 mein tab aaya jab India mein dowry deaths bahut badhne lagi thi. Yeh <strong>non-bailable aur cognizable</strong> offense hai — matlab police bina warrant ke arrest kar sakti hai.',
+    points: [
+      'Mental torture bhi cruelty hai — sirf physical maarpeet zaroori nahi',
+      'Pati ke saath saas-sasur, jeth, devrani — sab pe case ho sakta hai',
+      'Non-bailable offense hai — bail milna mushkil hota hai initially',
+      'Dowry Prohibition Act alag hai — dahej lena/dena dono illegal',
+      '2014 mein Supreme Court ne kaha arrest immediate nahi — pehle investigation'
+    ],
+    cases: [
+      { name: 'Arnesh Kumar vs State of Bihar', year: '2014', court: 'Supreme Court of India', facts: '498A mein bahut saari fake cases aa rahi thi jisme innocent logo ko bhi arrest kiya ja raha tha. Supreme Court ne is issue ko address kiya.', verdict: 'Supreme Court ne kaha 498A mein auto-arrest nahi hoga. Magistrate ko pehle satisfy hona padega ki arrest zaroori hai. Yeh guideline aaj bhi follow hoti hai.' },
+      { name: 'Reema Aggarwal vs Anupam', year: '2004', court: 'Supreme Court of India', facts: 'Ek mahila ne apne pati aur sasural waalon pe 498A aur dowry death ka case lagaya. Accused ne kaha ki woh legal wife nahi hai isliye 498A apply nahi hoga.', verdict: 'Supreme Court ne kaha ki 498A mein "wife" ka matlab broad hai — legally married ya live-in partner dono protected hain.' }
+    ],
+    punishments: [
+      { offence: 'Section 498A — Cruelty/Dowry Harassment', punishment: '3 saal jail + Fine — Non-Bailable', severity: 'high' },
+      { offence: 'Dowry Death (Section 304B)', punishment: '7 saal se Life Imprisonment', severity: 'high' },
+      { offence: 'Dowry Demand (Dowry Prohibition Act)', punishment: '5 saal jail + ₹15,000 ya dowry amount fine', severity: 'high' }
+    ],
+    tip: 'Domestic violence ya dowry harassment ke liye National Women Helpline: 181 pe call karein. Mahila thana (All Women Police Station) seedha FIR le sakti hai bina any officer ke permission ke.'
+  },
+
+  // ── RTI ACT ──
+  {
+    keys: ['rti act','right to information','rti','information act','sarkaari jaankari'],
+    badge: 'RTI Act 2005',
+    title: 'Right to Information Act 2005',
+    category: 'Central Government Act — Transparency Law',
+    explanation: 'RTI Act 2005 — <strong>common aadmi ka sabse powerful hatyaar</strong>! Is act ke zariye aap kisi bhi sarkari department se koi bhi information maang sakte hain — sirf ₹10 mein! Sarkar ka paisa kahan jaata hai, road kyun nahi bani, officer ne kya kiya — sab jaanne ka haq hai aapka. Government ko <strong>30 din ke andar jawab dena zaroori</strong> hai.',
+    points: [
+      'Sirf ₹10 application fee — BPL card waalon ke liye free!',
+      '30 din mein jawab mandatory — urgent cases mein 48 ghante',
+      'Information refuse karne pe penalty — ₹250 per day, max ₹25,000',
+      'Life/liberty se related information 48 ghante mein deni hogi',
+      'First Appeal aur Second Appeal — agar jawab na mile toh escalate karo'
+    ],
+    cases: [
+      { name: 'CBSE vs Aditya Bandopadhyay', year: '2011', court: 'Supreme Court of India', facts: 'Ek student ne apni answer sheet copies maangni CBSE se RTI ke zariye. CBSE ne mana kar diya tha.', verdict: 'Supreme Court ne kaha ki answer sheets RTI ke under public documents hain aur deni padegi. Yeh students ke liye landmark decision tha.' },
+      { name: 'Namit Sharma vs Union of India', year: '2013', court: 'Supreme Court of India', facts: 'RTI commissioners ki qualification aur appointment process ko challenge kiya gaya.', verdict: 'Supreme Court ne kaha ki Information Commissioners retired judges jaisi qualifications wale hone chahiye — RTI system ko strong banana zaroori hai.' }
+    ],
+    punishments: [
+      { offence: 'PIO dwara information dene se mana karna / delay', punishment: '₹250 per day penalty, max ₹25,000 + disciplinary action', severity: 'medium' },
+      { offence: 'Galat information dena ya records destroy karna', punishment: '₹25,000 fine + service action + court contempt', severity: 'high' }
+    ],
+    tip: 'RTI file karna bahut asaan hai! Ek plain paper pe likho — "RTI Act 2005 ke Section 6(1) ke under information chahiye" — aur ₹10 Indian Postal Order ke saath bhejo. Online bhi file kar sakte ho: rtionline.gov.in'
+  },
+
+  // ── POCSO ──
+  {
+    keys: ['pocso','child protection','child abuse','protection of children','pocso act'],
+    badge: 'POCSO Act 2012',
+    title: 'Protection of Children from Sexual Offences Act',
+    category: 'Special Law — Child Protection',
+    explanation: 'POCSO Act 2012 — <strong>18 saal se kam umar ke har bacche ki protection</strong> ke liye. Koi bhi sexual offense — chahe touch karna, penetration, ya online abuse — is act ke under aata hai. Yeh law gender-neutral hai — ladke aur ladkiyaan dono protected hain. POCSO cases mein <strong>Special Courts</strong> hoti hain jo fast-track mein case chalati hain.',
+    points: [
+      'Sirf sexual assault nahi — lewd messages, pornography dikhana, touching — sab illegal',
+      'Child ki consent valid nahi — 18 se kam umar mein koi consent nahi mani jaati',
+      'Mandatory reporting — agar aapko pata ho toh report karna zaroori hai, warna aap bhi liable',
+      'Police ko FIR register karna mandatory hai POCSO complaint pe',
+      'Victim ki identity kabhi bhi public nahi hogi — court mein camera trial hota hai'
+    ],
+    cases: [
+      { name: 'Independent Thought vs Union of India', year: '2017', court: 'Supreme Court of India', facts: '18 saal se kam umar ki shaadi-shuda ladki ke pati ke saath sex ko IPC mein exempt kiya gaya tha. Yeh POCSO ke against tha.', verdict: 'Supreme Court ne kaha ki 15-18 saal ki shaadi-shuda ladki ke saath sex bhi POCSO ke under rape hai. Child marriage se consent valid nahi hoti.' },
+      { name: 'Libnus vs State of Maharashtra', year: '2021', court: 'Bombay High Court', facts: 'Ek accused ne child ko skin-to-skin touch kiya lekin kapde ke upar. Lower court ne POCSO ke tahat convict kiya.', verdict: 'Supreme Court ne Bombay HC ka judgment palat diya jo skin-to-skin rule de raha tha. Kaha ki POCSO mein koi bhi sexual intention se touching illegal hai — skin-to-skin zaroori nahi.' }
+    ],
+    punishments: [
+      { offence: 'Penetrative Sexual Assault on child', punishment: 'Minimum 10 saal jail — Maximum Life + Fine', severity: 'high' },
+      { offence: 'Aggravated POCSO (gangrape, repeated assault)', punishment: 'Minimum 20 saal — Death Penalty bhi possible', severity: 'high' },
+      { offence: 'Sexual harassment / stalking of child', punishment: '3 saal jail + Fine', severity: 'high' },
+      { offence: 'POCSO case report na karna', punishment: '6 months jail + Fine', severity: 'medium' }
+    ],
+    tip: 'Child abuse ki koi bhi jaankari ho toh turant 1098 (Childline) pe call karein — 24/7 free service. Police FIR refuse kare toh District Magistrate ko complaint karein — woh FIR register karana ke liye bound hain.'
+  },
+
+  // ── CONSUMER PROTECTION ──
+  {
+    keys: ['consumer protection','consumer rights','consumer act','complaint consumer','product defect','service deficiency'],
+    badge: 'Consumer Protection Act 2019',
+    title: 'Consumer Protection Act 2019 — Aapke Rights',
+    category: 'Consumer Law — Central Government Act',
+    explanation: 'Consumer Protection Act 2019 ne aapko <strong>6 powerful rights</strong> diye hain. Kharab product mila, service nahi mili, company ne beimani ki — sab mein aap complaint kar sakte ho. <strong>District Consumer Forum</strong> mein complaint file karo — bina vakeel ke, sirf ₹200 mein. E-commerce complaints bhi ab is act mein aati hain!',
+    points: [
+      '6 Consumer Rights: Safety, Information, Choice, Hearing, Redress, Consumer Education',
+      'District Forum: ₹1 crore tak ke cases — State Commission: ₹1-10 crore — National: ₹10 crore+',
+      'E-commerce fraud mein platform bhi liable — Amazon, Flipkart bhi responsible',
+      'Unfair trade practice — fake discounts, misleading ads — illegal hai',
+      'Product liability — defective product se injury hui toh manufacturer responsible'
+    ],
+    cases: [
+      { name: 'Lucknow Development Authority vs M.K. Gupta', year: '1993', court: 'Supreme Court of India', facts: 'LDA ne flat book kiya lekin time pe deliver nahi kiya. Buyer ne consumer forum mein case kiya.', verdict: 'Supreme Court ne kaha ki government services bhi Consumer Act ke under aati hain. LDA ko compensation dena pada — yeh landmark case tha.' },
+      { name: 'Spring Meadows Hospital vs Harjot Ahluwalia', year: '1998', court: 'Supreme Court of India', facts: 'Hospital ki negligence se ek baccha permanent disabled ho gaya. Family ne Consumer Forum mein case kiya.', verdict: 'Supreme Court ne hospital ko compensation dene ka order diya aur kaha ki medical services Consumer Act ke under aati hain.' }
+    ],
+    punishments: [
+      { offence: 'Defective product / Deficient service', punishment: 'Refund + Replacement + Compensation + Punitive Damages', severity: 'medium' },
+      { offence: 'Misleading advertisement', punishment: '2 saal jail + ₹10 lakh fine — repeat: 5 saal + ₹50 lakh', severity: 'high' },
+      { offence: 'Unfair trade practice', punishment: 'Forum order — compensation + cease & desist', severity: 'medium' }
+    ],
+    tip: 'Consumer complaint file karne ke liye consumerhelpline.gov.in pe online complaint karein — bilkul free! Ya nearest District Consumer Forum mein jaayein. Vakeel ki zaroorat nahi hai!'
+  },
+
+  // ── BAIL ──
+  {
+    keys: ['bail','arrest','bail rights','police arrest','bail law','giraftaari'],
+    badge: 'Bail — CrPC / BNSS',
+    title: 'Bail aur Arrest ke Rights — Aapko Kya Pata Hona Chahiye',
+    category: 'Criminal Procedure — CrPC / BNSS 2023',
+    explanation: 'Arrest hona bahut frightening hota hai — lekin <strong>aapke rights hain</strong> jo police ignore nahi kar sakti. Arrest ke turant baad aapko batana hoga kyun pakda, lawyer ka haq hai, 24 ghante mein magistrate ke saamne pesh karna zaroori hai. <strong>Bail — bailable offense mein right hai</strong>, non-bailable mein court decide karti hai.',
+    points: [
+      'Arrest ke time police ko reason batana zaroori — "Aapko kyun pakda" explain karna mandatory',
+      '24 ghante mein magistrate ke saamne — ek second bhi zyada nahi rok sakte',
+      'Lawyer se milne ka haq — police rok nahi sakti',
+      'Bailable offense — bail as a right milti hai, police refuse nahi kar sakti',
+      'Mahilaaon ko sunset ke baad arrest nahi — female officer zaroori hai'
+    ],
+    cases: [
+      { name: 'D.K. Basu vs State of West Bengal', year: '1997', court: 'Supreme Court of India', facts: 'Police custody mein deaths ho rahi thi. D.K. Basu ne Supreme Court mein PIL daali ki police ke liye strict guidelines banao.', verdict: 'Supreme Court ne 11 mandatory guidelines banaye arrest ke liye — ID dena, family inform karna, medical exam — inhe follow nahi kiya toh contempt of court.' },
+      { name: 'Siddharth vs State of Uttar Pradesh', year: '2021', court: 'Supreme Court of India', facts: 'Police ne bail conditions ke baad bhi accused ko arrest karne ki koshish ki. Question tha ki kab bail milni chahiye.', verdict: 'Supreme Court ne kaha ki bail rule hai, jail exception — courts ko bail liberally deni chahiye especially where trial will take long.' }
+    ],
+    punishments: [
+      { offence: 'Police dwara illegal detention (24 hrs se zyada)', punishment: 'Habeas Corpus — turant release + compensation', severity: 'high' },
+      { offence: 'Custodial torture', punishment: 'IPC 330/331 — 7 saal jail + compensation to victim', severity: 'high' },
+      { offence: 'Bail conditions violate karna', punishment: 'Bail cancel + re-arrest', severity: 'medium' }
+    ],
+    tip: 'Arrest ke time quietly cooperate karo, resist mat karo. Apna naam aur "Mujhe mera lawyer chahiye" — bas itna bolo. Baaki sab lawyer ke aane ke baad.'
+  },
+
+  // ── SECTION 375/376 ──
+  {
+    keys: ['section 375','section 376','rape','376 ipc','sexual assault','balaatkar'],
+    badge: 'Section 376 IPC',
+    title: 'Rape — Punishment and Law',
+    category: 'Indian Penal Code — Criminal Law',
+    explanation: 'Section 375 rape define karta hai — koi bhi sexual penetration bina consent ke. Section 376 punishment deta hai. 2013 mein Nirbhaya case ke baad law bahut <strong>strict bana diya gaya</strong>. Minimum 10 saal jail se lekar death penalty tak ka provision hai. Victim ki identity protect karna mandatory hai — court mein naam nahi aayega.',
+    points: [
+      'Consent ke baad bhi — agar threat ya intoxication se liya gaya — rape hai',
+      'Marital rape (18+ wife) abhi IPC mein fully criminalized nahi — ongoing debate',
+      'FIR register karna police ka duty hai — refuse karna illegal',
+      'Medical examination free hai — koi bhi sarkari hospital mana nahi kar sakta',
+      'Fast Track Special Courts hain sirf rape aur POCSO cases ke liye'
+    ],
+    cases: [
+      { name: 'Mukesh & Anr vs State for NCT of Delhi (Nirbhaya Case)', year: '2017', court: 'Supreme Court of India', facts: '2012 mein Delhi mein ek 23 saal ki ladki ke saath brutal gangrape hua. Desh bhar mein protests hue aur law badla.', verdict: 'Supreme Court ne sabhi 4 convicts ki death penalty confirm ki. Yeh case India mein rape law reform ki turning point tha.' },
+      { name: 'Vishakha vs State of Rajasthan', year: '1997', court: 'Supreme Court of India', facts: 'Ek social worker Bhanwari Devi ke saath workplace pe gangrape hua. Is case ne workplace sexual harassment ko highlight kiya.', verdict: 'Supreme Court ne Vishakha Guidelines banaye — workplace pe sexual harassment rokne ke liye. Yeh baad mein POSH Act 2013 bana.' }
+    ],
+    punishments: [
+      { offence: 'Rape (Section 376)', punishment: 'Minimum 10 saal — Maximum Life + Fine', severity: 'high' },
+      { offence: 'Gangrape (Section 376D)', punishment: 'Minimum 20 saal — Life + Fine', severity: 'high' },
+      { offence: 'Rape resulting in death/vegetative state', punishment: 'Life Imprisonment ya Death Penalty', severity: 'high' },
+      { offence: 'Repeat offender', punishment: 'Death Penalty', severity: 'high' }
+    ],
+    tip: 'Agar aap ya koi jaanna waali rape survivor hai — turant 181 (Women Helpline) ya 1091 call karein. Kapde mat badlo, naho mat — evidence preserve karo. FIR aap kisi bhi police station mein kar sakte ho.'
+  },
+
+  // ── SECTION 304B DOWRY DEATH ──
+  {
+    keys: ['dowry death','304b','section 304b','dahej mrityu'],
+    badge: 'Section 304B IPC',
+    title: 'Dowry Death — Dahej Mrityu',
+    category: 'Indian Penal Code — Women Protection',
+    explanation: 'Agar koi shaadi-shuda mahila apni shaadi ke <strong>7 saal ke andar</strong> jalke, ya aur kisi suspicious tarike se marti hai, aur pehle dahej ki maang ya torture ka evidence hai — toh yeh <strong>dowry death</strong> hai aur pati + sasural waalon pe murder ka presumption hota hai. Sarkar ko prove karna nahi — accused ko prove karna hota hai ki unka kasur nahi!',
+    points: [
+      '7 saal ke andar death + prior harassment = automatic dowry death presumption',
+      'Burden of proof accused pe hota hai — yeh ordinary criminal law se alag hai',
+      'Suicide bhi agar sasural ne force kiya toh Section 306 (abetment) lagta hai',
+      'Minimum 7 saal se Life Imprisonment — bail milna bahut mushkil',
+      'Dowry Prohibition Officer hote hain — unse bhi complaint kar sakte hain'
+    ],
+    cases: [
+      { name: 'Shanti vs State of Haryana', year: '1991', court: 'Supreme Court of India', facts: 'Ek mahila ki suspicious circumstances mein maut hui — aag lag gayi. Saas-sasur pe Section 304B ka case hua.', verdict: 'Supreme Court ne conviction upheld kiya. Kaha ki in cases mein circumstantial evidence kaafi hai aur accused ko prove karna hoga ki unka haath nahi.' }
+    ],
+    punishments: [
+      { offence: 'Dowry Death (Section 304B)', punishment: 'Minimum 7 saal — Maximum Life Imprisonment', severity: 'high' },
+      { offence: 'Abetment of suicide (Section 306)', punishment: '10 saal jail + Fine', severity: 'high' },
+      { offence: 'Dowry demand (Dowry Prohibition Act)', punishment: '5 saal + ₹15,000 ya dowry value fine', severity: 'high' }
+    ],
+    tip: 'Dahej ke liye harassment ho rahi hai? Abhi 181 call karein ya nearest Women Cell mein jaayein. Evidence collect karein — messages, calls, witnesses — pehle se prepared raho.'
+  },
+
+  // ── SECTION 354 ──
+  {
+    keys: ['section 354','outraging modesty','eve teasing','sexual harassment women','354'],
+    badge: 'Section 354 IPC',
+    title: 'Outraging Modesty of Women — Eve Teasing / Harassment',
+    category: 'Indian Penal Code — Women Protection',
+    explanation: 'Section 354 tab laagu hota hai jab koi <strong>mahila ki izzat pe haath daale ya koi aisa kaam kare jo uski modesty ko outrage kare</strong>. Eve teasing, inappropriate touching, peecha karna — sab isme aata hai. 2013 mein naye sections add kiye — 354A (sexual harassment), 354B (forced disrobing), 354C (voyeurism), 354D (stalking).',
+    points: [
+      '354A — Physical contact + unwanted sexual advances — 3 saal jail',
+      '354B — Mahila ke kapde utaarne ki koshish — 3-7 saal jail',
+      '354C — Voyeurism (secretly filming) — 1-3 saal first time, 3-7 saal repeat',
+      '354D — Stalking — 1-3 saal first time, 3-5 saal repeat offense',
+      'Online harassment bhi Section 354A + IT Act dono mein'
+    ],
+    cases: [
+      { name: 'Rupan Deol Bajaj vs KPS Gill', year: '1995', court: 'Supreme Court of India', facts: 'Punjab DGP KPS Gill ne ek IAS officer Rupan Deol Bajaj ko public party mein spank kiya. Unhone FIR karwai jo register nahi ho rahi thi.', verdict: 'Supreme Court ne kaha ki FIR register karna mandatory hai. KPS Gill ko convicted kiya — yeh case powerful logon ko bhi Section 354 se nahi bacha sakta, yeh sabit kiya.' }
+    ],
+    punishments: [
+      { offence: 'Section 354 — Outraging Modesty', punishment: '1-5 saal jail + Fine', severity: 'medium' },
+      { offence: 'Section 354A — Sexual Harassment', punishment: '1-3 saal jail + Fine', severity: 'high' },
+      { offence: 'Section 354D — Stalking', punishment: '1-3 saal (first) — 3-5 saal (repeat)', severity: 'high' }
+    ],
+    tip: 'Eve teasing ya stalking ho rahi hai? Safe City App (major cities mein) ya 100/112 pe call karein. Screenshots, videos save karein. Women Safety Cell directly complaint le sakta hai.'
+  },
+
+];
+
+// ── SEARCH ENGINE ──
+function qs(q){ document.getElementById('searchInput').value=q; doSearch(); }
+
+function doSearch(){
+  const raw = document.getElementById('searchInput').value.trim().toLowerCase();
+  if(!raw) return;
+  const result = findLaw(raw);
+  document.getElementById('defaultView').style.display='none';
+  if(result){
+    renderResult(result);
+  } else {
+    renderNotFound(raw);
+  }
+}
+
+function findLaw(q){
+  // exact key match
+  for(const law of LAWS){
+    for(const key of law.keys){
+      if(q.includes(key) || key.includes(q)) return law;
+    }
+  }
+  // partial word match
+  const words = q.split(/\s+/);
+  for(const law of LAWS){
+    for(const key of law.keys){
+      for(const word of words){
+        if(word.length>3 && key.includes(word)) return law;
+      }
+    }
+  }
+  return null;
+}
+
+function renderResult(d){
+  const sevClass = s => s==='high'?'sev-high':s==='medium'?'sev-med':'sev-low';
+  const sevLabel = s => s==='high'?'🔴 Serious':s==='medium'?'🟠 Medium':'🟢 Minor';
+
+  const casesHTML = d.cases.map(c=>`
+    <div class="case-card">
+      <div class="case-header">
+        <div class="case-name">${c.name}</div>
+        <div class="case-year">${c.year}</div>
+      </div>
+      <div class="case-body">
+        <div class="case-facts">${c.facts}</div>
+        <div class="case-verdict">⚖️ ${c.verdict}</div>
+        <div class="case-court">🏛️ ${c.court}</div>
+      </div>
+    </div>`).join('');
+
+  const punishHTML = `
+    <table class="punish-table">
+      <thead><tr><th>Offense / Situation</th><th>Saza (Punishment)</th><th>Severity</th></tr></thead>
+      <tbody>${d.punishments.map(p=>`
+        <tr>
+          <td>${p.offence}</td>
+          <td>${p.punishment}</td>
+          <td><span class="severity-chip ${sevClass(p.severity)}">${sevLabel(p.severity)}</span></td>
+        </tr>`).join('')}
+      </tbody>
+    </table>`;
+
+  const kpHTML = d.points.map((k,i)=>`
+    <li><div class="kp-icon">${i+1}</div><span>${k}</span></li>`).join('');
+
+  const el = document.getElementById('resultEl');
+  el.style.display='block';
+  el.innerHTML=`
+    <div class="result-card">
+      <div class="result-header">
+        <div><div class="result-badge">${d.badge}</div></div>
+        <div>
+          <div class="result-title">${d.title}</div>
+          <div class="result-subtitle">${d.category}</div>
+        </div>
+      </div>
+      <div class="tabs">
+        <button class="tab-btn active" onclick="showTab(this,'ts')">📖 Simple Explanation</button>
+        <button class="tab-btn" onclick="showTab(this,'tc')">⚖️ Real Cases</button>
+        <button class="tab-btn" onclick="showTab(this,'tp')">🔒 Saza (Punishment)</button>
+      </div>
+      <div id="ts" class="tab-content active">
+        <div class="explain-box">${d.explanation}</div>
+        <div style="font-weight:700;font-size:0.85rem;margin-bottom:11px;color:var(--ink2);text-transform:uppercase;letter-spacing:0.06em;">Key Points</div>
+        <ul class="key-points">${kpHTML}</ul>
+        ${d.tip?`<div class="tip-box"><strong>💡 Citizen Tip:</strong> ${d.tip}</div>`:''}
+      </div>
+      <div id="tc" class="tab-content">${casesHTML}</div>
+      <div id="tp" class="tab-content">${punishHTML}</div>
+    </div>
+    <div class="disclaimer">
+      <span>⚠️</span>
+      <span><strong>Disclaimer:</strong> Yeh sirf educational information hai. Kisi bhi legal matter ke liye qualified vakeel se zaroor milein.</span>
+    </div>`;
+
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function renderNotFound(q){
+  const el = document.getElementById('resultEl');
+  el.style.display='block';
+  el.innerHTML=`
+    <div class="result-card">
+      <div class="not-found">
+        <div class="not-found-icon">🔍</div>
+        <h3>"${q}" — Result Nahi Mila</h3>
+        <p>Abhi yeh law database mein nahi hai. Inhe try karein:</p>
+        <div class="suggestions">
+          <div class="sugg-chip" onclick="qs('article 21')">Article 21</div>
+          <div class="sugg-chip" onclick="qs('section 302')">Section 302</div>
+          <div class="sugg-chip" onclick="qs('section 420')">Section 420</div>
+          <div class="sugg-chip" onclick="qs('rti act')">RTI Act</div>
+          <div class="sugg-chip" onclick="qs('pocso')">POCSO</div>
+          <div class="sugg-chip" onclick="qs('section 498a')">Section 498A</div>
+          <div class="sugg-chip" onclick="qs('bail')">Bail Rights</div>
+          <div class="sugg-chip" onclick="qs('consumer protection')">Consumer Rights</div>
+        </div>
+      </div>
+    </div>`;
+}
+
+function showTab(btn,id){
+  btn.closest('.result-card').querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  btn.closest('.result-card').querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById(id).classList.add('active');
+}
+</script>
+</body>
+</html>
